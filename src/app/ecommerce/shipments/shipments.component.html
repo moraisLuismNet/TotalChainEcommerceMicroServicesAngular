@@ -1,0 +1,99 @@
+<div class="container mt-4">
+  <div class="col-12">
+    <h2 class="mb-4">Shipments</h2>
+
+    <div class="mb-3 col-md-4 px-0">
+      <input type="text" class="form-control" [(ngModel)]="searchText" placeholder="Search by tracking, status, email or address..." />
+    </div>
+
+    <p-table [value]="filteredShipments" [tableStyle]="{'min-width':'60rem'}" [paginator]="true" [rows]="10" [sortField]="'createdAt'" [sortOrder]="-1">
+      <ng-template pTemplate="header">
+        <tr>
+          @if (isAdmin) {
+            <th>User</th>
+          }
+          <th pSortableColumn="trackingNumber">Tracking # <p-sortIcon field="trackingNumber"></p-sortIcon></th>
+          <th pSortableColumn="status">Status <p-sortIcon field="status"></p-sortIcon></th>
+          @if (!isAdmin) {
+            <th>Destination</th>
+            <th pSortableColumn="createdAt">Created <p-sortIcon field="createdAt"></p-sortIcon></th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-s>
+        <tr>
+          @if (isAdmin) {
+            <td>{{ s.userEmail }}</td>
+          }
+          <td><strong>{{ s.trackingNumber }}</strong></td>
+          <td><span class="badge" [ngClass]="statusClass(s.status)" style="cursor:pointer" (click)="showDetails(s)">{{ s.status }}</span></td>
+          @if (!isAdmin) {
+            <td style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" [pTooltip]="s.destinationAddress">{{ s.destinationAddress }}</td>
+            <td>{{ s.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td [attr.colspan]="isAdmin ? 3 : 4" class="text-center py-4">No shipments available</td></tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>
+
+@if (selectedShipment) {
+<p-dialog [(visible)]="dialogVisible" [modal]="true" [style]="{width:'750px'}" header="Shipment Details" (onHide)="onDialogHide()">
+  <div class="p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h5 class="mb-1">{{ selectedShipment.trackingNumber }}</h5>
+        <span class="badge" [ngClass]="statusClass(selectedShipment.status)">{{ selectedShipment.status }}</span>
+      </div>
+    </div>
+
+    <div class="row mb-4">
+      <div class="col-6">
+        <small class="text-muted d-block">Origin</small>
+        <strong>{{ selectedShipment.originAddress }}</strong>
+        @if (selectedShipment.originLatitude !== 0 && selectedShipment.originLongitude != null) {
+          <small class="d-block text-muted">{{ selectedShipment.originLatitude.toFixed(4) }}, {{ selectedShipment.originLongitude.toFixed(4) }}</small>
+        }
+      </div>
+      <div class="col-6">
+        <small class="text-muted d-block">Destination</small>
+        <strong>{{ selectedShipment.destinationAddress }}</strong>
+        @if (selectedShipment.destinationLatitude !== 0 && selectedShipment.destinationLongitude != null) {
+          <small class="d-block text-muted">{{ selectedShipment.destinationLatitude.toFixed(4) }}, {{ selectedShipment.destinationLongitude.toFixed(4) }}</small>
+        }
+      </div>
+    </div>
+
+    @if (isAdmin) {
+    <div class="mb-3">
+      <small class="text-muted d-block">User</small>
+      <strong>{{ selectedShipment.userEmail }}</strong>
+    </div>
+    }
+
+    <div class="mb-4">
+      <small class="text-muted d-block mb-2">Progress</small>
+      <div class="progress" style="height:10px;">
+        <div class="progress-bar" [ngClass]="{
+          'bg-info': selectedShipment.status === 'OutForDelivery',
+          'bg-warning': selectedShipment.status === 'InTransit',
+          'bg-success': selectedShipment.status === 'Delivered'
+        }" [style.width.%]="progressPercent" role="progressbar"></div>
+      </div>
+      <div class="d-flex justify-content-between small text-muted mt-1">
+        <span>Out for Delivery</span>
+        <span>In Transit</span>
+        <span>Delivered</span>
+      </div>
+    </div>
+
+    <div class="mb-2">
+      <small class="text-muted d-block mb-2">Route Map</small>
+      <div #mapContainer class="w-100" style="height:300px; border-radius:8px;"></div>
+    </div>
+  </div>
+</p-dialog>
+}

@@ -1,0 +1,122 @@
+<div class="container my-2 px-2">
+  <div class="row mt-4 mx-3">
+    <div class="col-3">
+      <h1>{{ product.id === '0' ? 'Products Management' : 'Edit Product' }}</h1>
+      <form #form="ngForm" (submit)="save()" class="form-container">
+        <div class="form-group">
+          <label for="reference" class="small mb-1">Reference</label>
+          <select class="form-select form-control-sm" [(ngModel)]="product.referenceId" name="reference" required id="reference" style="font-size: 0.9rem">
+            <option value="">Select a Reference</option>
+            @for (ref of references; track ref.id) {
+              <option [value]="ref.id">{{ ref.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="code" class="small mb-1">Code</label>
+          <input type="text" class="form-control form-control-sm" name="code" [(ngModel)]="product.code" required id="code" #code="ngModel" placeholder="Code Required" />
+          @if (!code.valid && code.touched) { <span class="form-text text-danger">Code Required</span> }
+        </div>
+        <div class="form-group">
+          <label for="name" class="small mb-1">Name</label>
+          <input type="text" class="form-control form-control-sm" name="name" [(ngModel)]="product.name" required id="name" #name="ngModel" placeholder="Name Required" />
+          @if (!name.valid && name.touched) { <span class="form-text text-danger">Name Required</span> }
+        </div>
+        <div class="form-group">
+          <label for="description" class="small mb-1">Description</label>
+          <input type="text" class="form-control form-control-sm" name="description" [(ngModel)]="product.description" id="description" placeholder="Description" />
+        </div>
+        <div class="form-group">
+          <label for="unitPrice" class="small mb-1">Unit Price</label>
+          <input type="number" class="form-control form-control-sm" name="unitPrice" [(ngModel)]="product.unitPrice" required min="0" id="unitPrice" #unitPrice="ngModel" placeholder="Price Required" />
+          @if (!unitPrice.valid && unitPrice.touched) { <span class="form-text text-danger">Price Required</span> }
+        </div>
+        <div class="form-group">
+          <label for="costPrice" class="small mb-1">Cost Price</label>
+          <input type="number" class="form-control form-control-sm" name="costPrice" [(ngModel)]="product.costPrice" min="0" id="costPrice" placeholder="Cost Price" />
+        </div>
+        <div class="form-group">
+          <label for="stock" class="small mb-1">Stock</label>
+          <input type="number" class="form-control form-control-sm" name="stock" [(ngModel)]="product.stock" required min="0" id="stock" #stock="ngModel" placeholder="Stock Required" />
+          @if (!stock.valid && stock.touched) { <span class="form-text text-danger">Stock Required</span> }
+        </div>
+        <div class="form-group">
+          <label for="minStock" class="small mb-1">Min Stock</label>
+          <input type="number" class="form-control form-control-sm" name="minStock" [(ngModel)]="product.minStock" min="0" id="minStock" placeholder="Min Stock" />
+        </div>
+        <div class="form-group mt-3">
+          <label for="imageProduct" class="small mb-1">Image URL</label>
+          <input type="text" class="form-control form-control-sm" id="imageProduct" name="imageProduct" [(ngModel)]="product.imageProduct" placeholder="Enter image URL" />
+        </div>
+        <div class="d-flex gap-2 mt-2">
+          <button type="submit" class="btn btn-primary" [disabled]="form.invalid || product.stock < 0" style="font-size: 0.85rem; padding: 0.25rem 0.75rem">
+            {{ product.id === '0' ? 'Add' : 'Accept' }}
+          </button>
+          @if (product.id !== '0') {
+            <button type="button" class="btn btn-warning" (click)="cancelEdition()" style="font-size: 0.85rem; padding: 0.25rem 0.75rem">Cancel Edition</button>
+          }
+        </div>
+      </form>
+    </div>
+    <div class="col-9">
+      <div class="mb-3">
+        <input type="text" #searchInput class="form-control" [(ngModel)]="searchText" placeholder="Search by name, code or reference" (input)="filterProducts()" />
+      </div>
+      <p-table
+        #productsTable
+        [value]="filteredProducts"
+        [paginator]="true"
+        [rows]="5"
+        [showCurrentPageReport]="true"
+        [tableStyle]="{ 'min-width': '50rem' }"
+        currentPageReportTemplate="Showing {first} to {last} of {totalRecords} products"
+        [rowsPerPageOptions]="[5, 10, 25, 50]"
+        [scrollable]="true"
+        scrollHeight="flex"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th pSortableColumn="code">Code <p-sortIcon field="code"></p-sortIcon></th>
+            <th></th>
+            <th pSortableColumn="name">Name <p-sortIcon field="name"></p-sortIcon></th>
+            <th pSortableColumn="referenceName">Reference <p-sortIcon field="referenceName"></p-sortIcon></th>
+            <th pSortableColumn="unitPrice">Price <p-sortIcon field="unitPrice"></p-sortIcon></th>
+            <th pSortableColumn="stock">Stock <p-sortIcon field="stock"></p-sortIcon></th>
+            <th pSortableColumn="minStock">Min Stock <p-sortIcon field="minStock"></p-sortIcon></th>
+            <th pSortableColumn="isActive">Active <p-sortIcon field="isActive"></p-sortIcon></th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-prod>
+          <tr>
+            <td style="font-size: 14px">{{ prod.code }}</td>
+            <td><img src="{{ prod.imageProduct }}" width="80" onerror="this.style.display='none'" /></td>
+            <td style="font-size: 14px">{{ prod.name }}</td>
+            <td style="font-size: 14px">{{ prod.referenceName }}</td>
+            <td style="font-size: 14px">{{ prod.unitPrice | number : "1.2-2" }} €</td>
+            <td style="font-size: 14px">{{ prod.stock }}</td>
+            <td style="font-size: 14px">{{ prod.minStock }}</td>
+            <td style="font-size: 14px">{{ prod.isActive ? "Yes" : "No" }}</td>
+            <td>
+              <div style="display: flex; gap: 0.2rem">
+                <p-button icon="pi pi-pencil" (click)="edit(prod)" styleClass="p-button-rounded p-button-warning"></p-button>
+                <p-button icon="pi pi-trash" (click)="confirmDelete(prod)" [disabled]="prod.stock !== 0" styleClass="p-button-rounded p-button-danger"></p-button>
+                <p-button icon="pi pi-eye" (click)="showImage(prod)" [disabled]="!prod.imageProduct" styleClass="p-button-rounded p-button-primary"></p-button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+      <p-confirmDialog></p-confirmDialog>
+      <p-dialog header="Alert" [(visible)]="visibleError" [style]="{ width: '50vw' }">
+        <p>{{ errorMessage }}</p>
+      </p-dialog>
+      <p-dialog [(visible)]="visiblePhoto" [style]="{ width: '20vw' }">
+        <ng-template pTemplate="header">
+          <span class="header-text">{{ product.referenceName }}<br />{{ product.name }}</span>
+        </ng-template>
+        <img [src]="photo" alt="Product image" class="img-fluid" />
+      </p-dialog>
+    </div>
+  </div>
+</div>

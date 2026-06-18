@@ -1,0 +1,94 @@
+<div class="container mt-4">
+  <div class="col-12">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h1 class="mb-0">Inventory Movements (Kardex)</h1>
+      <button class="btn btn-primary" (click)="openNewMovement()">
+        <i class="pi pi-plus me-1"></i>New Movement
+      </button>
+    </div>
+
+    <div class="mb-3">
+      <input type="text" class="form-control" [(ngModel)]="searchText" placeholder="Search by product, code, or type..." (input)="onSearchChange()" />
+    </div>
+
+    @if (loading) {
+    <div class="text-center p-5">
+      <i class="pi pi-spinner pi-spin" style="font-size: 2rem"></i>
+      <p>Loading movements...</p>
+    </div>
+    } @else {
+    <p-table [value]="filteredMovements" [paginator]="true" [rows]="10" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '70rem' }"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} movements" [rowsPerPageOptions]="[10, 25, 50]">
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="date">Date <p-sortIcon field="date"></p-sortIcon></th>
+          <th pSortableColumn="productId">Code <p-sortIcon field="productId"></p-sortIcon></th>
+          <th pSortableColumn="productName">Product <p-sortIcon field="productName"></p-sortIcon></th>
+          <th pSortableColumn="quantity">Qty <p-sortIcon field="quantity"></p-sortIcon></th>
+          <th pSortableColumn="stockBefore">Stock Before <p-sortIcon field="stockBefore"></p-sortIcon></th>
+          <th pSortableColumn="stockAfter">Stock After <p-sortIcon field="stockAfter"></p-sortIcon></th>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-movement>
+        <tr [style.color]="movement.movementType === 'Sale' ? 'red' : movement.movementType === 'Purchase' ? 'blue' : 'inherit'">
+          <td>{{ movement.date | date:'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ movement.productId }}</td>
+          <td>{{ movement.productName }}</td>
+          <td>{{ movement.quantity }}</td>
+          <td>{{ movement.stockBefore }}</td>
+          <td>{{ movement.stockAfter }}</td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td colspan="7" class="text-center py-4">No movements available</td></tr>
+      </ng-template>
+    </p-table>
+    }
+  </div>
+</div>
+
+<p-dialog header="New Movement" [(visible)]="dialogVisible" [modal]="true" [style]="{ width: '550px' }" [draggable]="false" [resizable]="false">
+  <div class="p-fluid">
+    <div class="mb-3">
+      <label class="form-label fw-bold">Movement Type</label>
+      <div class="d-flex gap-3">
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="movementType" id="typeEntry" [value]="'entry'" [(ngModel)]="movementType" />
+          <label class="form-check-label" for="typeEntry">Entry</label>
+        </div>
+        <div class="form-check">
+          <input class="form-check-input" type="radio" name="movementType" id="typeExit" [value]="'exit'" [(ngModel)]="movementType" />
+          <label class="form-check-label" for="typeExit">Exit</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-bold">Product</label>
+      <p-dropdown [options]="products" [(ngModel)]="selectedProduct" optionLabel="name" optionValue="id" placeholder="Select a product" [filter]="true" filterBy="name,code" styleClass="w-100" appendTo="body"></p-dropdown>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-bold">Quantity</label>
+      <p-inputNumber [(ngModel)]="quantity" [min]="1" [max]="999" [showButtons]="true" buttonLayout="horizontal" inputId="horizontal" styleClass="w-100">
+        <ng-template pTemplate="incrementbutton">
+          <button class="p-inputnumber-button p-inputnumber-button-up p-button p-button-icon-only p-component">
+            <i class="pi pi-plus"></i>
+          </button>
+        </ng-template>
+        <ng-template pTemplate="decrementbutton">
+          <button class="p-inputnumber-button p-inputnumber-button-down p-button p-button-icon-only p-component">
+            <i class="pi pi-minus"></i>
+          </button>
+        </ng-template>
+      </p-inputNumber>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <button class="btn btn-danger me-2" (click)="closeDialog()">Cancel</button>
+    <button class="btn btn-primary" (click)="submitMovement()" [disabled]="!movementType || !selectedProduct || !quantity">
+      {{ movementType === 'entry' ? 'Register Entry' : 'Register Exit' }}
+    </button>
+  </ng-template>
+</p-dialog>

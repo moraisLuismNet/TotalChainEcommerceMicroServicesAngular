@@ -1,0 +1,95 @@
+<div class="text-center">
+  <form class="form-signin" #fLogin="ngForm" (ngSubmit)="onSubmit(fLogin)">
+    <h1 class="h3 mb-3 font-weight-normal">Register</h1>
+    <div class="form-group">
+      <label for="email" class="sr-only">Email</label>
+      <input
+        type="email"
+        class="form-control"
+        placeholder="Email"
+        [(ngModel)]="usuario.email"
+        name="email"
+        required
+      />
+    </div>
+    <div class="form-group">
+      <label for="name" class="sr-only">Name</label>
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Name"
+        [(ngModel)]="usuario.name"
+        name="name"
+        required
+      />
+    </div>
+    <div class="form-group">
+      <label for="password" class="sr-only">Password</label>
+      <input
+        type="password"
+        class="form-control"
+        placeholder="Password"
+        [(ngModel)]="usuario.password"
+        name="password"
+        required
+      />
+    </div>
+    <div class="form-group">
+      <label for="confirmPassword" class="sr-only">Confirm Password</label>
+      <input
+        type="password"
+        class="form-control"
+        placeholder="Confirm Password"
+        [(ngModel)]="usuario.confirmPassword"
+        name="confirmPassword"
+        required
+      />
+    </div>
+    <div class="form-group">
+      <label for="address" class="sr-only">Address</label>
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Address"
+        [(ngModel)]="usuario.address"
+        name="address"
+      />
+    </div>
+    <div class="form-group mb-4">
+      <label for="phoneNumber" class="sr-only">Phone Number</label>
+      <input
+        type="text"
+        class="form-control"
+        placeholder="Phone Number"
+        [(ngModel)]="usuario.phoneNumber"
+        name="phoneNumber"
+      />
+    </div>
+
+    <!-- Error message -->
+    @if (registrationError) {
+    <div class="alert alert-danger mt-2">
+      {{ registrationError }}
+    </div>
+    }
+
+    <button
+      class="btn btn-outline-primary px-3"
+      type="submit"
+      [disabled]="!fLogin.valid"
+    >
+      Register
+    </button>
+    <div class="container my-2 px-2 d-flex align-items-center justify-content-center">
+      <img
+        src="assets/img/TotalChainEcommerce.png"
+        alt="Logo"
+        width="70"
+        height="50"
+        class="me-2"
+      />
+      <h1 class="mb-0">TotalChainEcommerce</h1>
+    </div>
+  </form>
+  <p-toast></p-toast>
+</div>

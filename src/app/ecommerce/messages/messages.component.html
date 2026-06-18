@@ -1,0 +1,64 @@
+<div class="container mt-4">
+  <div class="col-12">
+    <h2 class="mb-4">WhatsApp Messages</h2>
+
+    @if (isAdmin) {
+      <div class="card mb-4 p-3">
+        <div class="d-flex align-items-center gap-3">
+          <strong>WhatsApp Connection:</strong>
+          @if (sessionStatus === "ready") {
+            <span class="text-success">&#10003; Linked to {{ sessionPhone }}</span>
+          } @else if (showQr && qrImageSafe) {
+            <div class="text-center">
+              <p class="text-muted mb-2">Scan this QR with WhatsApp to link the session</p>
+              <img [src]="qrImageSafe" alt="WhatsApp QR" style="width:256px;height:256px;" />
+              <p class="text-muted mt-2"><small>Waiting for scan... ({{ pollCount }}s)</small></p>
+            </div>
+          } @else {
+            <div>
+              <button pButton type="button" label="Link WhatsApp" icon="pi pi-whatsapp" (click)="linkWhatsApp()" [loading]="linking"></button>
+              @if (linkError) {
+                <div class="text-danger mt-2"><small>{{ linkError }}</small></div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="mb-3 col-md-4 px-0">
+      <input type="text" class="form-control" [(ngModel)]="searchText" placeholder="Search by phone or message..." />
+    </div>
+    <p-table [value]="filteredMessages" [tableStyle]="{'min-width':'50rem'}" [paginator]="true" [rows]="10">
+      <ng-template pTemplate="header">
+        <tr>
+          @if (isAdmin) {
+            <th>Phone</th>
+          }
+          <th>Message</th>
+          <th>Order</th>
+          <th>Status</th>
+          @if (isAdmin) {
+            <th>Error</th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-m>
+        <tr>
+          @if (isAdmin) {
+            <td>{{ m.phoneNumber }}</td>
+          }
+          <td style="max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" [pTooltip]="m.message">{{ m.message }}</td>
+          <td>#{{ m.orderId }}</td>
+          <td><span class="badge" [ngClass]="{'bg-warning': m.status === 'pending', 'bg-success': m.status === 'sent', 'bg-danger': m.status === 'failed'}">{{ m.status }}</span></td>
+          @if (isAdmin) {
+            <td>{{ m.errorMessage || '-' }}</td>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td [attr.colspan]="isAdmin ? 5 : 3" class="text-center py-4">No messages available</td></tr>
+      </ng-template>
+    </p-table>
+  </div>
+</div>

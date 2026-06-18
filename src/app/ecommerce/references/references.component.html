@@ -1,0 +1,73 @@
+<div class="container my-2 px-2r">
+  <div class="row mt-4 mx-3">
+    <div class="col-3">
+      <h1>{{ reference.id === '0' ? 'References Management' : 'Edit Reference' }}</h1>
+      <form #form="ngForm" (submit)="save()">
+        <div class="form-group">
+          <label for="name" class="small mb-1">Name</label>
+          <input type="text" class="form-control form-control-sm" name="name" [(ngModel)]="reference.name" required id="name" #name="ngModel" placeholder="Name Required" />
+          @if (!name.valid && name.touched) { <span class="form-text text-danger">Name required</span> }
+        </div>
+        <div class="form-group">
+          <label for="description" class="small mb-1">Description</label>
+          <input type="text" class="form-control form-control-sm" name="description" [(ngModel)]="reference.description" id="description" placeholder="Description" />
+        </div>
+        <div class="form-group">
+          <label for="subCategory" class="small mb-1">SubCategory</label>
+          <select class="form-select form-control-sm" [(ngModel)]="reference.subCategoryId" name="subCategory" required id="subCategory" style="font-size: 0.9rem">
+            <option value="">Select a SubCategory</option>
+            @for (sc of subCategories; track sc.id) {
+              <option [value]="sc.id">{{ sc.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="d-flex gap-2 mt-2">
+          <button type="submit" class="btn btn-primary" [disabled]="form.invalid" style="font-size: 0.85rem; padding: 0.25rem 0.75rem">Accept</button>
+          @if (reference.id !== '0') {
+            <button type="button" class="btn btn-warning" (click)="cancelEdition()" style="font-size: 0.85rem; padding: 0.25rem 0.75rem">Cancel edition</button>
+          }
+        </div>
+      </form>
+    </div>
+    <div class="col-9">
+      <div class="mb-3">
+        <input type="text" class="form-control" [(ngModel)]="searchText" placeholder="Search by name" (input)="filterReferences()" />
+      </div>
+      <p-table
+        [value]="filteredReferences"
+        [paginator]="true"
+        [rows]="5"
+        [showCurrentPageReport]="true"
+        [tableStyle]="{ 'min-width': '50rem' }"
+        currentPageReportTemplate="{first} of {last} of a total of {totalRecords} references"
+        [rowsPerPageOptions]="[5, 10]"
+      >
+        <ng-template pTemplate="header">
+          <tr>
+            <th pSortableColumn="name">Name <p-sortIcon field="name"></p-sortIcon></th>
+            <th pSortableColumn="subCategoryName">SubCategory <p-sortIcon field="subCategoryName"></p-sortIcon></th>
+            <th pSortableColumn="productCount">Products <p-sortIcon field="productCount"></p-sortIcon></th>
+            <th></th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-ref>
+          <tr>
+            <td style="font-size: 14px">{{ ref.name }}</td>
+            <td style="font-size: 14px">{{ ref.subCategoryName }}</td>
+            <td style="font-size: 14px">{{ ref.productCount || "0" }}</td>
+            <td>
+              <div style="display: flex; gap: 0.2rem">
+                <p-button icon="pi pi-pencil" (click)="edit(ref)" styleClass="p-button-rounded p-button-warning"></p-button>
+                <p-button icon="pi pi-trash" (click)="confirmDelete(ref)" [disabled]="(ref.productCount ?? 0) > 0" styleClass="p-button-rounded p-button-danger"></p-button>
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+      <p-confirmDialog></p-confirmDialog>
+      <p-dialog header="Alert" [(visible)]="visibleError" [style]="{ width: '50vw' }">
+        <p>{{ errorMessage }}</p>
+      </p-dialog>
+    </div>
+  </div>
+</div>

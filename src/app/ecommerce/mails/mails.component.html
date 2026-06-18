@@ -1,0 +1,47 @@
+<div class="container mt-4">
+  <div class="col-12">
+    <h1>Emails</h1>
+    <div class="mb-3">
+      <input type="text" class="form-control" [(ngModel)]="searchText" [placeholder]="isAdmin ? 'Search by email or date...' : 'Search by date (dd/MM/yyyy)...'" (input)="onSearchChange()" />
+    </div>
+    @if (loading) {
+    <div class="text-center p-5">
+      <i class="pi pi-spinner pi-spin" style="font-size: 2rem"></i>
+      <p>Loading emails...</p>
+    </div>
+    } @else {
+    <p-table [value]="filteredMails" [paginator]="true" [rows]="10" [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '70rem' }"
+      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} emails" [rowsPerPageOptions]="[10, 25, 50]">
+      <ng-template pTemplate="header">
+        <tr>
+          <th pSortableColumn="createdAt">Date <p-sortIcon field="createdAt"></p-sortIcon></th>
+          @if (isAdmin) {
+          <th pSortableColumn="toEmail">To <p-sortIcon field="toEmail"></p-sortIcon></th>
+          }
+          <th pSortableColumn="subject">Subject <p-sortIcon field="subject"></p-sortIcon></th>
+          @if (isAdmin) {
+            <th pSortableColumn="sentAt">Sent At <p-sortIcon field="sentAt"></p-sortIcon></th>
+            <th>Error</th>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="body" let-mail>
+        <tr>
+          <td>{{ mail.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+          @if (isAdmin) {
+          <td>{{ mail.toEmail }}</td>
+          }
+          <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" [title]="mail.subject">{{ mail.subject }}</td>
+          @if (isAdmin) {
+            <td>{{ (mail.sentAt | date:'dd/MM/yyyy HH:mm') || '-' }}</td>
+            <td style="max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" [title]="mail.errorMessage">{{ mail.errorMessage || '-' }}</td>
+          }
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage">
+        <tr><td [attr.colspan]="isAdmin ? 5 : 2" class="text-center py-4">No emails available</td></tr>
+      </ng-template>
+    </p-table>
+    }
+  </div>
+</div>
